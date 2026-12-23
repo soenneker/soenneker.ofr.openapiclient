@@ -1,0 +1,757 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Ofr API",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://data.financialresearch.gov/v1"
+    }
+  ],
+  "paths": {
+    "/metadata/mnemonics": {
+      "get": {
+        "operationId": "GetMetadataMnemonics",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "description": "The data set for which you want to retrieve mnemonics. Available data sets can be queried by the following keys: \r\n                    \r\n                      \r\n                        Key\r\n                        Data Set\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        mmf\r\n                        U.S. Money Market Fund Data Release\r\n                      \r\n                      \r\n                        repo\r\n                        U.S. Repo Markets Data Release\r\n                      \r\n                      \r\n                        fnyr\r\n                        Federal Reserve Bank of New York Reference Rates\r\n                      \r\n                      \r\n                        nypd\r\n                        Federal Reserve Bank of New York Primary Dealer Statistics\r\n                      \r\n                      \r\n                        tyld\r\n                        Treasury Constant Maturity Rates",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "output",
+            "in": "query",
+            "description": "The only allowable output value is \u0022by_dataset\u0022 which will return a hash with the top-level keys being the data sets and their value being a list of mnemonics.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMetadataMnemonics200ResponseSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metadata/query": {
+      "get": {
+        "operationId": "GetMetadataQuery",
+        "parameters": [
+          {
+            "name": "mnemonic",
+            "in": "query",
+            "description": "The mnemonic for which you want to retrieve metadata. This parameter is required.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "The fields you want to retrieve. You can retrieve multiple fields by separating them with commas. To access a subfield of a field use a / eg: release/long_name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataQueryResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metadata/search": {
+      "get": {
+        "operationId": "GetMetadataSearch",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "The value for which you want to search. * and ? are supported. This parameter is required.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMetadataSearch200ResponseSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/series/timeseries": {
+      "get": {
+        "operationId": "GetSeriesTimeseries",
+        "parameters": [
+          {
+            "name": "mnemonic",
+            "in": "query",
+            "description": "The unique identifier for the series for which you want to retrieve data. This parameter is required.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "description": "The specific subseries to return. Possible labels are: \u0022aggregation\u0022 and \u0022disclosure_edits\u0022. By default the \u0022aggregation\u0022 subseries is returned.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "First date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no start_date is given, \u00221901-01-01\u0022 is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "Last date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no end_date is given, today\u0027s date is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "description": "Converts the series to the given periodicity. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        A\r\n                        Calendar Year End\r\n                      \r\n                      \r\n                        AS\r\n                        Calendar Year Start\r\n                      \r\n                      \r\n                        D\r\n                        Daily\r\n                      \r\n                      \r\n                        M\r\n                        Calendar Month End\r\n                      \r\n                      \r\n                        MS\r\n                        Calendar Month Start\r\n                      \r\n                      \r\n                        W\r\n                        Weekly (Sunday Start)\r\n                      \r\n                      \r\n                        B\r\n                        Business Day (Weekday)\r\n                      \r\n                      \r\n                        BM\r\n                        Business Month End\r\n                      \r\n                      \r\n                        BMS\r\n                        Business Month Start\r\n                      \r\n                      \r\n                        Q\r\n                        Quarter End\r\n                      \r\n                      \r\n                        BQ\r\n                        Business Quarter End\r\n                      \r\n                      \r\n                        QS\r\n                        Quarter Start\r\n                      \r\n                      \r\n                        BQS\r\n                        Business Quarter Start\r\n                      \r\n                      \r\n                        BA\r\n                        Business Year End\r\n                      \r\n                      \r\n                        BAS\r\n                        Business Year Start",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "how",
+            "in": "query",
+            "description": "How to calculate the value for the given periodicity. By default the last value in that period is given. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        first\r\n                        First Value of the Period\r\n                      \r\n                      \r\n                        last\r\n                        Last Value of the Period\r\n                      \r\n                      \r\n                        mean\r\n                        Mean Value for the Period\r\n                      \r\n                      \r\n                        median\r\n                        Median Value for the Period\r\n                      \r\n                      \r\n                        sum\r\n                        Sum of All Values in the Period",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_nulls",
+            "in": "query",
+            "description": "If this parameter is set to \u0022true\u0022 all nulls in the series will be removed.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "time_format",
+            "in": "query",
+            "description": "The format for the dates in the series. By default they are returned as strings in the format: YYYY-MM-DD. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        date\r\n                        Returned as a string in the format: YYYY-MM-DD\r\n                      \r\n                      \r\n                        ms\r\n                        Returned as an integer of the number of milliseconds since epoch (1970-01-01)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSeriesTimeseries200ResponseSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calc/spread": {
+      "get": {
+        "operationId": "GetCalcSpread",
+        "parameters": [
+          {
+            "name": "x",
+            "in": "query",
+            "description": "The mnemonic (unique identifier) for the first series that you want to use as the base of the calculation. This parameter is required",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "description": "The mnemonic (unique identifier) for the second series that will be subtracted from x. This parameter is required",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "First date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no start_date is given, \u00221901-01-01\u0022 is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "Last date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no end_date is given, today\u0027s date is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "description": "Converts the series to the given periodicity. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        A\r\n                        Calendar Year End\r\n                      \r\n                      \r\n                        AS\r\n                        Calendar Year Start\r\n                      \r\n                      \r\n                        D\r\n                        Daily\r\n                      \r\n                      \r\n                        M\r\n                        Calendar Month End\r\n                      \r\n                      \r\n                        MS\r\n                        Calendar Month Start\r\n                      \r\n                      \r\n                        W\r\n                        Weekly (Sunday Start)\r\n                      \r\n                      \r\n                        B\r\n                        Business Day (Weekday)\r\n                      \r\n                      \r\n                        BM\r\n                        Business Month End\r\n                      \r\n                      \r\n                        BMS\r\n                        Business Month Start\r\n                      \r\n                      \r\n                        Q\r\n                        Quarter End\r\n                      \r\n                      \r\n                        BQ\r\n                        Business Quarter End\r\n                      \r\n                      \r\n                        QS\r\n                        Quarter Start\r\n                      \r\n                      \r\n                        BQS\r\n                        Business Quarter Start\r\n                      \r\n                      \r\n                        BA\r\n                        Business Year End\r\n                      \r\n                      \r\n                        BAS\r\n                        Business Year Start",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "how",
+            "in": "query",
+            "description": "How to calculate the value for the given periodicity. By default the last value in that period is given. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        first\r\n                        First Value of the Period\r\n                      \r\n                      \r\n                        last\r\n                        Last Value of the Period\r\n                      \r\n                      \r\n                        mean\r\n                        Mean Value for the Period\r\n                      \r\n                      \r\n                        median\r\n                        Median Value for the Period\r\n                      \r\n                      \r\n                        sum\r\n                        Sum of All Values in the Period",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_nulls",
+            "in": "query",
+            "description": "If this parameter is set to \u0022true\u0022 all nulls in the series will be removed.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "time_format",
+            "in": "query",
+            "description": "The format for the dates in the series. By default they are returned as strings in the format: YYYY-MM-DD. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        date\r\n                        Returned as a string in the format: YYYY-MM-DD\r\n                      \r\n                      \r\n                        ms\r\n                        Returned as an integer of the number of milliseconds since epoch (1970-01-01)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCalcSpread200ResponseSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/series/full": {
+      "get": {
+        "operationId": "GetSeriesFull",
+        "parameters": [
+          {
+            "name": "mnemonic",
+            "in": "query",
+            "description": "The unique identifier for the series for which you want to retrieve data. This parameter is required.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "First date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no start_date is given, \u00221901-01-01\u0022 is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "Last date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no end_date is given, today\u0027s date is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "description": "Converts the series to the given periodicity. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        A\r\n                        Calendar Year End\r\n                      \r\n                      \r\n                        AS\r\n                        Calendar Year Start\r\n                      \r\n                      \r\n                        D\r\n                        Daily\r\n                      \r\n                      \r\n                        M\r\n                        Calendar Month End\r\n                      \r\n                      \r\n                        MS\r\n                        Calendar Month Start\r\n                      \r\n                      \r\n                        W\r\n                        Weekly (Sunday Start)\r\n                      \r\n                      \r\n                        B\r\n                        Business Day (Weekday)\r\n                      \r\n                      \r\n                        BM\r\n                        Business Month End\r\n                      \r\n                      \r\n                        BMS\r\n                        Business Month Start\r\n                      \r\n                      \r\n                        Q\r\n                        Quarter End\r\n                      \r\n                      \r\n                        BQ\r\n                        Business Quarter End\r\n                      \r\n                      \r\n                        QS\r\n                        Quarter Start\r\n                      \r\n                      \r\n                        BQS\r\n                        Business Quarter Start\r\n                      \r\n                      \r\n                        BA\r\n                        Business Year End\r\n                      \r\n                      \r\n                        BAS\r\n                        Business Year Start",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "how",
+            "in": "query",
+            "description": "How to calculate the value for the given periodicity. By default the last value in that period is given. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        first\r\n                        First Value of the Period\r\n                      \r\n                      \r\n                        last\r\n                        Last Value of the Period\r\n                      \r\n                      \r\n                        mean\r\n                        Mean Value for the Period\r\n                      \r\n                      \r\n                        median\r\n                        Median Value for the Period\r\n                      \r\n                      \r\n                        sum\r\n                        Sum of All Values in the Period",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_nulls",
+            "in": "query",
+            "description": "If this parameter is set to \u0022true\u0022 all nulls in the series will be removed.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "time_format",
+            "in": "query",
+            "description": "The format for the dates in the series. By default they are returned as strings in the format: YYYY-MM-DD. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        date\r\n                        Returned as a string in the format: YYYY-MM-DD\r\n                      \r\n                      \r\n                        ms\r\n                        Returned as an integer of the number of milliseconds since epoch (1970-01-01)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSeriesFull200Response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/series/multifull": {
+      "get": {
+        "operationId": "GetSeriesMultifull",
+        "parameters": [
+          {
+            "name": "mnemonics",
+            "in": "query",
+            "description": "Comma separated list of mnemonics (unique identifiers) for all series for which you want to retrieve data. This parameter is required.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "First date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no start_date is given, \u00221901-01-01\u0022 is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "Last date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no end_date is given, today\u0027s date is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "description": "Converts the series to the given periodicity. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        A\r\n                        Calendar Year End\r\n                      \r\n                      \r\n                        AS\r\n                        Calendar Year Start\r\n                      \r\n                      \r\n                        D\r\n                        Daily\r\n                      \r\n                      \r\n                        M\r\n                        Calendar Month End\r\n                      \r\n                      \r\n                        MS\r\n                        Calendar Month Start\r\n                      \r\n                      \r\n                        W\r\n                        Weekly (Sunday Start)\r\n                      \r\n                      \r\n                        B\r\n                        Business Day (Weekday)\r\n                      \r\n                      \r\n                        BM\r\n                        Business Month End\r\n                      \r\n                      \r\n                        BMS\r\n                        Business Month Start\r\n                      \r\n                      \r\n                        Q\r\n                        Quarter End\r\n                      \r\n                      \r\n                        BQ\r\n                        Business Quarter End\r\n                      \r\n                      \r\n                        QS\r\n                        Quarter Start\r\n                      \r\n                      \r\n                        BQS\r\n                        Business Quarter Start\r\n                      \r\n                      \r\n                        BA\r\n                        Business Year End\r\n                      \r\n                      \r\n                        BAS\r\n                        Business Year Start",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "how",
+            "in": "query",
+            "description": "How to calculate the value for the given periodicity. By default the last value in that period is given. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        first\r\n                        First Value of the Period\r\n                      \r\n                      \r\n                        last\r\n                        Last Value of the Period\r\n                      \r\n                      \r\n                        mean\r\n                        Mean Value for the Period\r\n                      \r\n                      \r\n                        median\r\n                        Median Value for the Period\r\n                      \r\n                      \r\n                        sum\r\n                        Sum of All Values in the Period",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_nulls",
+            "in": "query",
+            "description": "If this parameter is set to \u0022true\u0022 all nulls in the series will be removed.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "time_format",
+            "in": "query",
+            "description": "The format for the dates in the series. By default they are returned as strings in the format: YYYY-MM-DD. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        date\r\n                        Returned as a string in the format: YYYY-MM-DD\r\n                      \r\n                      \r\n                        ms\r\n                        Returned as an integer of the number of milliseconds since epoch (1970-01-01)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSeriesMultifull200Response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/series/dataset": {
+      "get": {
+        "operationId": "GetSeriesDataset",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "description": "The specific data set for which to return the underlying series information and data. Available data sets can be queried by the following keys: \r\n                    \r\n                      \r\n                        Key\r\n                        Data Set\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        mmf\r\n                        U.S. Money Market Fund Data Release\r\n                      \r\n                      \r\n                        repo\r\n                        U.S. Repo Markets Data Release\r\n                      \r\n                      \r\n                        fnyr\r\n                        Federal Reserve Bank of New York Reference Rates\r\n                      \r\n                      \r\n                        nypd\r\n                        Federal Reserve Bank of New York Primary Dealer Statistics\r\n                      \r\n                      \r\n                        tyld\r\n                        Treasury Constant Maturity Rates",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vintage",
+            "in": "query",
+            "description": "If the vintage isn\u2019t specified then the whole datasets (preliminary, final, and \u0022as of\u0022) will be returned. The valid values for this parameter are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                         p \r\n                         Preliminary \r\n                      \r\n                      \r\n                         f \r\n                         Final \r\n                      \r\n                      \r\n                         a \r\n                         As of",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "First date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no start_date is given, \u00221901-01-01\u0022 is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "Last date in \u0022YYYY-MM-DD\u0022 format for which you want to receive data. If no end_date is given, today\u0027s date is used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "description": "Converts the series to the given periodicity. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        A\r\n                        Calendar Year End\r\n                      \r\n                      \r\n                        AS\r\n                        Calendar Year Start\r\n                      \r\n                      \r\n                        D\r\n                        Daily\r\n                      \r\n                      \r\n                        M\r\n                        Calendar Month End\r\n                      \r\n                      \r\n                        MS\r\n                        Calendar Month Start\r\n                      \r\n                      \r\n                        W\r\n                        Weekly (Sunday Start)\r\n                      \r\n                      \r\n                        B\r\n                        Business Day (Weekday)\r\n                      \r\n                      \r\n                        BM\r\n                        Business Month End\r\n                      \r\n                      \r\n                        BMS\r\n                        Business Month Start\r\n                      \r\n                      \r\n                        Q\r\n                        Quarter End\r\n                      \r\n                      \r\n                        BQ\r\n                        Business Quarter End\r\n                      \r\n                      \r\n                        QS\r\n                        Quarter Start\r\n                      \r\n                      \r\n                        BQS\r\n                        Business Quarter Start\r\n                      \r\n                      \r\n                        BA\r\n                        Business Year End\r\n                      \r\n                      \r\n                        BAS\r\n                        Business Year Start",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "how",
+            "in": "query",
+            "description": "How to calculate the value for the given periodicity. By default the last value in that period is given. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        first\r\n                        First Value of the Period\r\n                      \r\n                      \r\n                        last\r\n                        Last Value of the Period\r\n                      \r\n                      \r\n                        mean\r\n                        Mean Value for the Period\r\n                      \r\n                      \r\n                        median\r\n                        Median Value for the Period\r\n                      \r\n                      \r\n                        sum\r\n                        Sum of All Values in the Period",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_nulls",
+            "in": "query",
+            "description": "If this parameter is set to \u0022true\u0022 all nulls in the series will be removed.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "time_format",
+            "in": "query",
+            "description": "The format for the dates in the series. By default they are returned as strings in the format: YYYY-MM-DD. Available values are: \r\n                    \r\n                      \r\n                        Value\r\n                        Description\r\n                      \r\n                    \r\n                    \r\n                      \r\n                        date\r\n                        Returned as a string in the format: YYYY-MM-DD\r\n                      \r\n                      \r\n                        ms\r\n                        Returned as an integer of the number of milliseconds since epoch (1970-01-01)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSeriesDataset200Response"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MetadataMnemonicsItem": {
+        "type": "object",
+        "properties": {
+          "mnemonic": {
+            "type": "string"
+          },
+          "series_name": {
+            "type": "string"
+          }
+        }
+      },
+      "MetadataQueryResult": {
+        "type": "object",
+        "properties": {
+          "mnemonic": {
+            "type": "string"
+          },
+          "description": {
+            "$ref": "#/components/schemas/MetadataQueryResultDescription"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/MetadataQueryResultScheduleProperty"
+          }
+        }
+      },
+      "MetadataSearchItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "mnemonic": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "SeriesFullEntry": {
+        "type": "object",
+        "properties": {
+          "timeseries": {
+            "$ref": "#/components/schemas/SeriesFullEntryTimeseries"
+          }
+        }
+      },
+      "SeriesMultifullEntry": {
+        "type": "object",
+        "properties": {
+          "timeseries": {
+            "$ref": "#/components/schemas/SeriesMultifullEntryTimeseries"
+          }
+        }
+      },
+      "SeriesDatasetEntry": {
+        "type": "object",
+        "properties": {
+          "long_name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": "string"
+          }
+        }
+      },
+      "MetadataQueryResultDescription": {
+        "type": "object",
+        "properties": {
+          "vintage_approach": {
+            "type": "string"
+          },
+          "vintage": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "subsetting": {
+            "type": "string"
+          },
+          "subtype": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "SeriesFullEntryTimeseries": {
+        "type": "object",
+        "properties": {
+          "aggregation": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      },
+      "SeriesMultifullEntryTimeseries": {
+        "type": "object",
+        "properties": {
+          "aggregation": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      },
+      "GetMetadataMnemonics200ResponseSchema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MetadataMnemonicsItem"
+        }
+      },
+      "GetMetadataSearch200ResponseSchema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MetadataSearchItem"
+        }
+      },
+      "GetSeriesTimeseries200ResponseSchema": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "GetCalcSpread200ResponseSchema": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "GetSeriesFull200Response": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SeriesFullEntry"
+        }
+      },
+      "GetSeriesMultifull200Response": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SeriesMultifullEntry"
+        }
+      },
+      "GetSeriesDataset200Response": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SeriesDatasetEntry"
+        }
+      },
+      "MetadataQueryResultScheduleProperty": {
+        "type": "object"
+      }
+    }
+  },
+  "x-client-unused-schemas": {
+    "SeriesTimeseriesResult": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "CalcSpreadResult": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "SeriesFullResult": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/components/schemas/SeriesFullEntry"
+      }
+    },
+    "SeriesMultifullResult": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/components/schemas/SeriesMultifullEntry"
+      }
+    },
+    "SeriesDatasetResult": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/components/schemas/SeriesDatasetEntry"
+      }
+    },
+    "MetadataQueryResultSchedule": {
+      "type": "object"
+    },
+    "GetMetadataMnemonics200Response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/MetadataMnemonicsItem"
+      }
+    },
+    "GetMetadataSearch200Response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/MetadataSearchItem"
+      }
+    },
+    "GetSeriesTimeseries200Response": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "GetCalcSpread200Response": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "ExamplePayload": {
+      "type": "object",
+      "description": "Placeholder schema for path example refs"
+    }
+  }
+}
